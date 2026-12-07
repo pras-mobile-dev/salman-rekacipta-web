@@ -285,3 +285,29 @@ add_filter(
 	10,
 	2
 );
+
+/**
+ * Format document <title> concisely: "<Page/Focus> - PT. Salman Solusi Rekacipta".
+ */
+add_filter(
+	'document_title_separator',
+	function () {
+		return '-';
+	}
+);
+
+add_filter(
+	'document_title_parts',
+	function ( array $parts ) {
+		$brand = 'PT. Salman Solusi Rekacipta';
+		if ( is_front_page() ) {
+			return array(
+				'title' => 'Engineering & Consulting',
+				'site'  => $brand,
+			);
+		}
+		$parts['site'] = $brand;
+		unset( $parts['tagline'] );
+		return $parts;
+	}
+);
