@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Detail Template — Design Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../wp-content/themes/abdul-engineering/assets/css/tokens.css">
+<link rel="stylesheet" href="../wp-content/themes/abdul-engineering/assets/css/components.css">
+<style>
+  /* Preview-only: neutralise Kadence's body padding for standalone viewing. */
+  body { margin: 0; }
+
+  /* Preview-only: the 12-column grid collapses to 4 columns on mobile, so an
+     inline `grid-column: span 7` would overflow. On the real site these become
+     Kadence row-layout columns, which handle this natively. */
+  .pv-7 { grid-column: span 7; }
+  .pv-5 { grid-column: span 5; }
+  @media (max-width: 900px) {
+    .pv-7, .pv-5 { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     SERVICE DETAIL TEMPLATE — brief section 6
+     1. Compact interior hero + breadcrumb
+     2. Service overview (2 paragraphs)
+     3. Service data card (technical table)
+     4. Scope of work — 6 cards
+     5. Methodology — 4 steps
+     6. Related projects — 3 cards
+     7. Related services — 3 cross-links
+     8. CTA band
+     9. Footer
+
+     TWO KINDS OF CONTENT, marked differently on purpose:
+
+     .ae-draft  = generic sentences written as a starting point. Safe to
+                  rewrite. Reads as normal copy.
+
+     .ae-tbd    = a FACT the client must confirm: standards, certification
+                  numbers, project names, dates, quantities. Left EMPTY.
+                  These are never filled with plausible-looking text —
+                  an unsubstantiated compliance claim is a legal exposure
+                  for the client. See brief section 14.
+     ============================================================ -->
+
+<!-- 1. COMPACT INTERIOR HERO + BREADCRUMB -->
+<section class="ae-interior-hero">
+  <div class="ae-hero__scrim"></div>
+  <div class="ae-container">
+    <div class="ae-interior-hero__inner">
+      <nav class="ae-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span class="ae-breadcrumb__sep" aria-hidden="true">/</span>
+        <a href="/services/">Services</a>
+        <span class="ae-breadcrumb__sep" aria-hidden="true">/</span>
+        <span class="ae-breadcrumb__current">Pipeline Integrity Management System (PIMS)</span>
+      </nav>
+      <span class="ae-eyebrow">Engineering Service</span>
+      <h1 class="ae-interior-hero__title">Pipeline Integrity Management System (PIMS)</h1>
+      <p class="ae-interior-hero__lede">A structured approach to managing the integrity of pipelines across their operating life, from baseline assessment through to re-inspection planning.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. SERVICE OVERVIEW + 3. DATA CARD -->
+<section class="ae-section">
+  <div class="ae-container">
+    <div class="ae-grid">
+      <div class="pv-7">
+        <span class="ae-eyebrow">Overview</span>
+        <h2 class="ae-section-title">What this service covers</h2>
+        <p class="ae-section-lede ae-draft" style="max-width:none;">Pipelines carry the highest capital exposure of any asset in a production system. This service establishes a documented, repeatable basis for understanding how a pipeline is degrading, and what that means for its continued operation.</p>
+        <p class="ae-section-lede ae-draft" style="max-width:none;margin-top:1rem;">The work brings together inspection history, operating data and engineering assessment into a single integrity picture. The output is used to set inspection intervals, justify continued operation, and support regulatory submissions.</p>
+      </div>
+
+      <div class="pv-5">
+        <div class="ae-data-card">
+          <div class="ae-data-card__head">
+            <span>Service data</span>
+            <span>Rev 01</span>
+          </div>
+          <!-- Every value below is a FACT. Deliberately empty — the client
+               must supply these. Do not fill them in. -->
+          <div class="ae-data-card__row">
+            <span class="ae-data-card__key">Applicable standards</span>
+            <span class="ae-data-card__val ae-tbd">to be confirmed by client</span>
+          </div>
+          <div class="ae-data-card__row">
+            <span class="ae-data-card__key">Asset types</span>
+            <span class="ae-data-card__val ae-tbd">to be confirmed by client</span>
+          </div>
+          <div class="ae-data-card__row">
+            <span class="ae-data-card__key">Delivery phase</span>
+            <span class="ae-data-card__val ae-tbd">to be confirmed by client</span>
+          </div>
+          <div class="ae-data-card__row">
+            <span class="ae-data-card__key">Typical duration</span>
+            <span class="ae-data-card__val ae-tbd">to be confirmed by client</span>
+          </div>
+          <div class="ae-data-card__row">
+            <span class="ae-data-card__key">Engineering base</span>
+            <span class="ae-data-card__val ae-tbd">to be confirmed by client</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. SCOPE OF WORK — 6 CARDS -->
+<section class="ae-section ae-section--subtle">
+  <div class="ae-container">
+    <span class="ae-eyebrow">Scope of work</span>
+    <h2 class="ae-section-title">What we deliver</h2>
+    <p class="ae-section-lede" style="margin-bottom:2rem;">Six work packages covering the full integrity cycle.</p>
+
+    <div class="ae-card-grid">
+      <div class="ae-card">
+        <div class="ae-card__band"><span>Scope 01</span></div>
+        <div class="ae-card__body">
+          <h3 class="ae-card__title">Baseline Data Review</h3>
+          <p class="ae-card__text ae-draft">Collating construction records, inspection history and operating conditions into a single reference dataset.</p>
+        </div>
+      </div>
+      <div class="ae-card">
+        <div class="ae-card__band"><span>Scope 02</span></div>
+        <div class="ae-card__body">
+          <h3 class="ae-card__title">Threat Assessment</h3>
+          <p class="ae-card__text ae-draft">Identifying the degradation mechanisms relevant to each pipeline segment and ranking them by likelihood and consequence.</p>
+        </div>
+      </div>
+      <div class="ae-card">
+        <div class="ae-card__band"><span>Scope 03</span></div>
+        <div class="ae-card__body">
+          <h3 class="ae-card__title">Inspection Planning</h3>
+          <p class="ae-card__text ae-draft">Defining what to inspect, by which method, and at what interval, based on the assessed risk profile.</p>
+        </div>
+      </div>
+      <div class="ae-card">
+        <div class="ae-card__band"><span>Scope 04</span></div>
+        <div class="ae-card__body">
+          <h3 class="ae-card__title">Fitness-for-Service Assessment</h3>
+          <p class="ae-card__text ae-draft">Engineering evaluation of observed defects to determine whether the pipeline remains fit for its intended service.</p>
+        </div>
+      </div>
+      <div class="ae-card">
+        <div class="ae-card__band"><span>Scope 05</span></div>
+        <div class="ae-card__body">
+          <h3 class="ae-card__title">Remaining Life Evaluation</h3>
+          <p class="ae-card__text ae-draft">Forecasting how long the asset can continue to operate safely under its current and expected conditions.</p>
+        </div>
+      </div>
+      <div class="ae-card">
+        <div class="ae-card__band"><span>Scope 06</span></div>
+        <div class="ae-card__body">
+          <h3 class="ae-card__title">Integrity Reporting</h3>
+          <p class="ae-card__text ae-draft">Documenting findings, assumptions and recommendations in a form suitable for both internal decision-making and regulatory review.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. METHODOLOGY — 4 STEPS -->
+<section class="ae-section">
+  <div class="ae-container">
+    <span class="ae-eyebrow">Methodology</span>
+    <h2 class="ae-section-title">How the work is executed</h2>
+    <p class="ae-section-lede" style="margin-bottom:2rem;">A four-stage cycle, repeated as new inspection data becomes available.</p>
+
+    <div class="ae-steps">
+      <div class="ae-step">
+        <div class="ae-step__num">01</div>
+        <span class="ae-step__label">Stage 01</span>
+        <h3 class="ae-step__title">Data Gathering</h3>
+        <p class="ae-step__text ae-draft">Consolidating design, construction and inspection records into an auditable baseline.</p>
+      </div>
+      <div class="ae-step">
+        <div class="ae-step__num">02</div>
+        <span class="ae-step__label">Stage 02</span>
+        <h3 class="ae-step__title">Risk Assessment</h3>
+        <p class="ae-step__text ae-draft">Ranking segments by the probability and consequence of failure to direct effort where it matters most.</p>
+      </div>
+      <div class="ae-step">
+        <div class="ae-step__num">03</div>
+        <span class="ae-step__label">Stage 03</span>
+        <h3 class="ae-step__title">Engineering Evaluation</h3>
+        <p class="ae-step__text ae-draft">Assessing defects against recognised fitness-for-service criteria and calculating remaining life.</p>
+      </div>
+      <div class="ae-step">
+        <div class="ae-step__num">04</div>
+        <span class="ae-step__label">Stage 04</span>
+        <h3 class="ae-step__title">Mitigation &amp; Monitoring</h3>
+        <p class="ae-step__text ae-draft">Setting repair or monitoring actions and defining the next inspection interval.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. RELATED PROJECTS -->
+<section class="ae-section ae-section--subtle">
+  <div class="ae-container">
+    <span class="ae-eyebrow">Related work</span>
+    <h2 class="ae-section-title">Selected projects</h2>
+    <p class="ae-section-lede" style="margin-bottom:2rem;">Only projects the client has cleared for publication appear here.</p>
+
+    <div class="ae-card-grid">
+      <article class="ae-project">
+        <div class="ae-project__media">
+          <div class="ae-project__tags">
+            <span class="ae-chip" style="background:rgba(10,26,47,.9);color:#fff;border-color:transparent;">Pipeline</span>
+            <span class="ae-chip" style="background:#fff;">Year</span>
+          </div>
+        </div>
+        <div class="ae-project__body">
+          <h3 class="ae-project__title ae-tbd">project name</h3>
+          <p class="ae-project__text ae-draft">One-line description of the scope delivered.</p>
+        </div>
+        <div class="ae-project__meta">
+          <span class="ae-tbd">location</span>
+          <strong class="ae-tbd">metric</strong>
+        </div>
+      </article>
+      <article class="ae-project">
+        <div class="ae-project__media">
+          <div class="ae-project__tags">
+            <span class="ae-chip" style="background:rgba(10,26,47,.9);color:#fff;border-color:transparent;">Pipeline</span>
+            <span class="ae-chip" style="background:#fff;">Year</span>
+          </div>
+        </div>
+        <div class="ae-project__body">
+          <h3 class="ae-project__title ae-tbd">project name</h3>
+          <p class="ae-project__text ae-draft">One-line description of the scope delivered.</p>
+        </div>
+        <div class="ae-project__meta">
+          <span class="ae-tbd">location</span>
+          <strong class="ae-tbd">metric</strong>
+        </div>
+      </article>
+      <article class="ae-project">
+        <div class="ae-project__media">
+          <div class="ae-project__tags">
+            <span class="ae-chip" style="background:rgba(10,26,47,.9);color:#fff;border-color:transparent;">Pipeline</span>
+            <span class="ae-chip" style="background:#fff;">Year</span>
+          </div>
+        </div>
+        <div class="ae-project__body">
+          <h3 class="ae-project__title ae-tbd">project name</h3>
+          <p class="ae-project__text ae-draft">One-line description of the scope delivered.</p>
+        </div>
+        <div class="ae-project__meta">
+          <span class="ae-tbd">location</span>
+          <strong class="ae-tbd">metric</strong>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 7. RELATED SERVICES -->
+<section class="ae-section">
+  <div class="ae-container">
+    <span class="ae-eyebrow">Related services</span>
+    <h2 class="ae-section-title">Complementary capabilities</h2>
+    <div class="ae-card-grid" style="margin-top:2rem;">
+      <div class="ae-card"><div class="ae-card__body">
+        <h3 class="ae-card__title">Structural Integrity Management (SIMS)</h3>
+        <p class="ae-card__text ae-draft">Integrity management for fixed and floating structures, covering inspection, assessment and life extension.</p>
+      </div></div>
+      <div class="ae-card"><div class="ae-card__body">
+        <h3 class="ae-card__title">Risk Assessment</h3>
+        <p class="ae-card__text ae-draft">Systematic identification and evaluation of technical and operational hazards.</p>
+      </div></div>
+      <div class="ae-card"><div class="ae-card__body">
+        <h3 class="ae-card__title">Detailed Engineering Design</h3>
+        <p class="ae-card__text ae-draft">Multi-discipline design packages through to issued-for-construction documentation.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. CTA BAND -->
+<section class="ae-cta">
+  <div class="ae-container">
+    <div class="ae-cta__inner">
+      <div>
+        <span class="ae-eyebrow">Get in touch</span>
+        <h2 class="ae-cta__title">Discuss your pipeline integrity requirements</h2>
+        <p class="ae-cta__text">Speak with our engineering team about your pipeline data, inspection history or assessment needs.</p>
+      </div>
+      <div class="ae-cta__actions">
+        <a class="ae-btn ae-btn--primary ae-btn--lg" href="/contact/">Contact us</a>
+        <a class="ae-btn ae-btn--outline ae-btn--lg" href="#">WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. FOOTER (placeholder) -->
+<footer class="ae-section ae-section--subtle" style="padding-block:1.5rem;">
+  <div class="ae-container" style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:13px;color:var(--ae-text-muted);">
+    <span class="ae-tbd">company legal name &amp; year established</span>
+    <span class="ae-tbd">address, phone, email</span>
+  </div>
+</footer>
+
+<a class="ae-whatsapp-float" href="#" aria-label="Chat with us on WhatsApp">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.16 0-.43.06-.65.31-.22.25-.85.83-.85 2.03 0 1.19.87 2.35.99 2.51.12.17 1.71 2.61 4.15 3.66.58.25 1.03.4 1.39.51.58.19 1.11.16 1.53.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.11-.22-.17-.47-.29z"/>
+  </svg>
+  <span>WhatsApp</span>
+</a>
+
+</body>
+</html>

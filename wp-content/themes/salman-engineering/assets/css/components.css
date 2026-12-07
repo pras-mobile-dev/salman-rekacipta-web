@@ -1,0 +1,1912 @@
+/* ============================================================================
+   COMPONENTS — SALMAN Solusi Rekacipta
+   ============================================================================
+   Consumes the variables defined in tokens.css. Mirrors the section structure
+   of the approved Stitch mockup, restricted to the 9-service sitemap.
+
+   Class naming: `ae-` prefix, BEM-ish but shallow. Every component here maps
+   to a section described in the project brief §6.
+   ========================================================================= */
+
+/* ============================================================================
+   0. WORDPRESS BLOCK WRAPPER NEUTRALISATION
+   ============================================================================
+   When a pattern is inserted, WordPress wraps block content in an extra
+   container:
+
+       <div class="wp-block-group ae-card">
+         <div class="wp-block-group__inner-container is-layout-flow">
+           <div class="wp-block-group ae-card__band">...
+
+   Two consequences, both of which broke the layout until handled:
+
+   1. The wrapper becomes the flex/grid child, so our own layout rules no
+      longer apply to the element we wrote them for. In a CSS grid this makes
+      every card full-width instead of one column each.
+
+   2. The wrapper does not inherit colour from its parent in all cases, so
+      white text on a navy band rendered invisible.
+
+   Rather than fight this per-component, we neutralise the wrapper globally:
+   make it transparent to layout and inherit all text styling. This keeps the
+   pattern markup readable and the CSS predictable.
+   ========================================================================= */
+
+/* Layout transparency: the wrapper must not participate in its parent's
+   flex/grid layout, and must pass layout down to its children.
+
+   .ae-card-grid is the important one: WordPress wraps ALL six cards in a
+   single inner container, so without `display: contents` the grid sees one
+   child instead of six and every card stacks in a single column. */
+.ae-card-grid > .wp-block-group__inner-container,
+.ae-grid > .wp-block-group__inner-container,
+.ae-steps > .wp-block-group__inner-container,
+.ae-stats > .wp-block-group__inner-container,
+.ae-cta__inner > .wp-block-group__inner-container,
+.ae-card > .wp-block-group__inner-container,
+.ae-card__band > .wp-block-group__inner-container,
+.ae-card__body > .wp-block-group__inner-container,
+.ae-stat > .wp-block-group__inner-container,
+.ae-step > .wp-block-group__inner-container,
+.ae-data-card__head > .wp-block-group__inner-container,
+.ae-data-card > .wp-block-group__inner-container,
+.ae-project__body > .wp-block-group__inner-container,
+.ae-footer__legal > .wp-block-group__inner-container {
+	display: contents;
+}
+
+/* Fallback for browsers without `display: contents` support: make the wrapper
+   a pass-through grid/flex container instead of dropping it. */
+@supports not (display: contents) {
+	.ae-card-grid > .wp-block-group__inner-container {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: var(--ae-space-md);
+	}
+}
+
+/* Colour inheritance: text styling must pass through the wrapper. */
+.wp-block-group__inner-container {
+	color: inherit;
+	font-family: inherit;
+	font-size: inherit;
+	line-height: inherit;
+}
+
+/* The data-card header is a flex row of two paragraphs. WordPress renders each
+   paragraph as a block, so reset the default paragraph margins and let the
+   flex container space them apart. */
+.ae-data-card__head .wp-block-paragraph {
+	margin: 0;
+	font-size: inherit;
+	line-height: inherit;
+	color: inherit;
+}
+
+/* Card bands and stat/step blocks similarly contain bare paragraphs. */
+.ae-card__band .wp-block-paragraph,
+.ae-stat .wp-block-paragraph,
+.ae-step .wp-block-paragraph {
+	margin: 0;
+}
+
+/* The card band holds two paragraphs (label + group). They must sit at
+   opposite ends of the row, so the band behaves as a space-between flex row.
+   The second paragraph is pushed right by margin-left:auto rather than
+   relying on justify-content, because the band also carries the band's own
+   border and padding. */
+.ae-card__band {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ae-space-sm);
+}
+
+.ae-card__band .wp-block-paragraph + .wp-block-paragraph {
+	margin-left: auto;
+	text-align: right;
+}
+
+/* Project meta row: location on the left, headline metric on the right. */
+.ae-project__meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ae-space-sm);
+}
+
+.ae-project__meta .wp-block-paragraph {
+	margin: 0;
+}
+
+/* Project card media area.
+ *
+ * HISTORY — this rule used to be a flex container with padding and a
+ * top-left alignment, written when the cards had no photography yet (the
+ * media block was an empty navy panel holding only the chips). Once real
+ * images arrived that flex context fought the `object-fit: cover` in the
+ * later block: the image was sized by flex rather than filling the box, so
+ * cards whose art was 4:3 ended up a different height from the 16:9 ones.
+ *
+ * The authoritative rule for the media block now lives in §PROJECT CARDS
+ * further down, together with the img sizing. Do not reintroduce layout
+ * properties here. */
+.ae-project__tags {
+	position: static;
+	display: flex;
+	gap: var(--ae-space-xs);
+}
+
+.ae-project__tags .wp-block-paragraph {
+	margin: 0;
+}
+
+/* ============================================================================
+   18. FOOTER
+   ============================================================================
+   Navy band closing every page. Sits on the dark surface, so text uses the
+   on-dark tokens.
+   ========================================================================= */
+
+.ae-footer {
+	background-color: var(--ae-navy);
+	color: var(--ae-text-on-dark);
+	padding-block: var(--ae-space-xl) var(--ae-space-lg);
+}
+
+.ae-footer__cols {
+	display: grid;
+	grid-template-columns: 2fr 1fr 1fr;
+	gap: var(--ae-space-xl);
+	margin-bottom: var(--ae-space-xl);
+}
+
+@media (max-width: 900px) {
+	.ae-footer__cols { grid-template-columns: 1fr 1fr; gap: var(--ae-space-lg); }
+}
+
+@media (max-width: 560px) {
+	.ae-footer__cols { grid-template-columns: 1fr; }
+}
+
+/* WordPress wraps columns in its own flex container; neutralise it so our
+   grid above controls the layout. */
+.ae-footer__cols.wp-block-columns {
+	display: grid;
+	margin-bottom: var(--ae-space-xl);
+}
+
+.ae-footer .wp-block-column {
+	flex-basis: auto !important;
+}
+
+.ae-footer__brand {
+	font-family: var(--ae-font-headline);
+	font-size: var(--ae-fs-h4);
+	font-weight: 700;
+	color: var(--ae-text-on-dark);
+	margin: 0 0 var(--ae-space-sm);
+}
+
+.ae-footer__about {
+	font-size: var(--ae-fs-body-sm);
+	line-height: var(--ae-lh-body-sm);
+	color: var(--ae-text-on-dark-muted);
+	margin: 0;
+	max-width: 32rem;
+}
+
+.ae-footer__heading {
+	font-size: var(--ae-fs-eyebrow);
+	font-weight: 700;
+	letter-spacing: var(--ae-ls-eyebrow);
+	text-transform: uppercase;
+	color: var(--ae-amber);
+	margin: 0 0 var(--ae-space-sm);
+}
+
+.ae-footer__links {
+	font-size: var(--ae-fs-body-sm);
+	line-height: 1.9;
+	color: var(--ae-text-on-dark-muted);
+	margin: 0;
+}
+
+.ae-footer__links a {
+	color: var(--ae-text-on-dark-muted);
+	text-decoration: none;
+	transition: color var(--ae-transition);
+}
+
+.ae-footer__links a:hover {
+	color: var(--ae-text-on-dark);
+}
+
+.ae-footer__legal {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ae-space-md);
+	flex-wrap: wrap;
+	padding-top: var(--ae-space-lg);
+	border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ae-footer__legal .wp-block-paragraph {
+	margin: 0;
+	font-size: var(--ae-fs-caption);
+	color: var(--ae-text-on-dark-muted);
+}
+
+/* Kadence renders its own footer element (id="colophon", class="site-footer")
+   on every page. Our footer pattern supplies the real one, so Kadence's is
+   removed in functions.php rather than hidden here — hiding it with CSS would
+   still leave an empty element in the accessibility tree. */
+
+/* ============================================================================
+   17. MAP EMBED
+   ============================================================================
+   The client's office map. Until a real embed is pasted in, the placeholder
+   keeps the correct 4:3 footprint so the page layout does not jump when the
+   iframe is dropped in.
+   ========================================================================= */
+
+.ae-map {
+	position: relative;
+	aspect-ratio: 4 / 3;
+	background-color: var(--ae-surface-panel);
+	border: 1px solid var(--ae-border);
+	border-radius: var(--ae-radius);
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--ae-space-lg);
+}
+
+.ae-map iframe {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+.ae-map__placeholder {
+	margin: 0;
+	max-width: 32rem;
+	text-align: center;
+	color: var(--ae-text-muted);
+	font-size: var(--ae-fs-body-sm);
+	font-style: italic;
+}
+
+/* WordPress adds a default margin to every paragraph; inside our components
+   the spacing is handled by the component itself. */
+.ae-card__body .wp-block-paragraph,
+.ae-step .wp-block-paragraph {
+	margin-block: 0 var(--ae-space-sm);
+}
+
+.ae-card__body .wp-block-heading,
+.ae-step .wp-block-heading {
+	margin-block: 0 var(--ae-space-sm);
+}
+
+/* ============================================================================
+   1. LAYOUT PRIMITIVES
+   ========================================================================= */
+
+/* Kadence's content.min.css applies `margin-bottom: var(--global-md-spacing)` to
+   every `.wp-block-group` and `.wp-block-columns` inside `.single-content`,
+   and `margin-bottom: 0` on `:last-child`. That caused every card EXCEPT the
+   bottom-right `:last-child` to shrink by ~24px, making the last card stick
+   out, and added extra gap under `.ae-card__band`. Reset all `.ae-*` block
+   groups/columns here (at the top, so explicit margins below still apply). */
+.single-content .wp-block-group[class*="ae-"],
+.single-content .wp-block-columns[class*="ae-"] {
+	margin-top: 0;
+	margin-bottom: 0;
+}
+
+.ae-container {
+	width: 100%;
+	max-width: var(--ae-container);
+	margin-inline: auto;
+	padding-inline: var(--ae-margin);
+}
+
+@media (max-width: 1024px) {
+	.ae-container { padding-inline: var(--ae-margin-tablet); }
+}
+
+@media (max-width: 768px) {
+	.ae-container { padding-inline: var(--ae-margin-mobile); }
+}
+
+.ae-section {
+	padding-block: var(--ae-space-xl);
+}
+
+.ae-section--subtle { background-color: var(--ae-surface-subtle); }
+.ae-section--panel  { background-color: var(--ae-surface-panel); }
+
+/* The 12-column grid from §5. Sections opt into a column span. */
+.ae-grid {
+	display: grid;
+	grid-template-columns: repeat(12, 1fr);
+	gap: var(--ae-gutter);
+}
+
+/* When `.ae-grid` is placed on Gutenberg `.wp-block-columns`, keep WordPress's
+   flex column proportions intact instead of forcing 2 children into 2/12
+   tracks of a 12-column CSS grid. */
+.wp-block-columns.ae-grid {
+	display: flex;
+	flex-wrap: nowrap;
+	gap: var(--ae-gutter);
+	align-items: stretch;
+}
+
+.wp-block-columns.ae-grid > .wp-block-column {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.wp-block-columns.ae-grid > .wp-block-column > .ae-card,
+.wp-block-columns.ae-grid > .wp-block-column > .ae-data-card {
+	flex: 1;
+}
+
+.single-content .ae-section__footer,
+.ae-section__footer {
+	margin-top: var(--ae-space-lg);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ae-space-md);
+	flex-wrap: wrap;
+}
+
+.single-content .ae-section__footer.wp-block-group {
+	margin-top: var(--ae-space-lg);
+}
+
+.single-content .ae-footer__cols.wp-block-columns {
+	margin-bottom: var(--ae-space-xl);
+}
+
+.single-content .ae-project__meta.wp-block-group {
+	margin-top: auto;
+}
+
+.ae-section__link {
+	font-size: var(--ae-fs-label);
+	font-weight: 600;
+	color: var(--ae-navy);
+	text-decoration: none;
+	border-bottom: 1px solid var(--ae-border-strong);
+	padding-bottom: 2px;
+	transition: border-color var(--ae-transition), color var(--ae-transition);
+}
+
+.ae-section__link:hover {
+	color: var(--ae-amber-dark, #b45309);
+	border-color: currentColor;
+}
+
+@media (max-width: 781px) {
+	.wp-block-columns.ae-grid {
+		flex-wrap: wrap;
+		gap: var(--ae-gutter-mobile);
+	}
+	.wp-block-columns.ae-grid > .wp-block-column {
+		flex-basis: 100% !important;
+	}
+}
+
+@media (max-width: 768px) {
+	.ae-grid { grid-template-columns: repeat(4, 1fr); gap: var(--ae-gutter-mobile); }
+}
+
+/* Auto-fit card grid used by Services index and Projects. */
+.ae-card-grid {
+	display: grid;
+	gap: var(--ae-space-md);
+	grid-template-columns: repeat(3, 1fr);
+}
+
+.ae-card-grid--2 { grid-template-columns: repeat(2, 1fr); }
+.ae-card-grid--4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 1024px) {
+	.ae-card-grid,
+	.ae-card-grid--4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+	.ae-card-grid,
+	.ae-card-grid--2,
+	.ae-card-grid--4 { grid-template-columns: 1fr; }
+}
+
+/* ============================================================================
+   2. TYPOGRAPHY HELPERS
+   ========================================================================= */
+
+/* The uppercase technical label that precedes every section heading. */
+.ae-eyebrow {
+	display: block;
+	font-family: var(--ae-font-body);
+	font-size: var(--ae-fs-eyebrow);
+	line-height: var(--ae-lh-eyebrow);
+	font-weight: 700;
+	letter-spacing: var(--ae-ls-eyebrow);
+	text-transform: uppercase;
+	color: var(--ae-text-muted);
+	margin-bottom: var(--ae-space-sm);
+}
+
+.ae-section-title {
+	font-size: var(--ae-fs-h1);
+	line-height: var(--ae-lh-h1);
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	margin-bottom: var(--ae-space-sm);
+}
+
+.ae-section-lede {
+	font-size: var(--ae-fs-body);
+	line-height: var(--ae-lh-body);
+	color: var(--ae-text-secondary);
+	max-width: 42rem;
+}
+
+/* ============================================================================
+   3. BUTTONS
+   ============================================================================
+   Amber is reserved for primary CTAs. Using it decoratively erodes its
+   signalling value — the design system is explicit about this.
+
+   WORDPRESS/KADENCE STRUCTURE — important:
+   A core/button block renders as TWO nested elements:
+
+       <div class="wp-block-button ae-btn ae-btn--primary">
+         <a class="wp-block-button__link wp-element-button">Label</a>
+       </div>
+
+   Kadence styles the inner <a> with its own blue background, padding and
+   radius. Styling only the outer div therefore produces a coloured frame with
+   a mismatched button floating inside it.
+
+   So: the outer div is reduced to a bare wrapper, and ALL visual styling is
+   applied to the inner <a>. This is the opposite of how a plain <a> would be
+   handled, and it is the reason these rules look unusual.
+   ========================================================================= */
+
+/* Neutralise the wrapper so it contributes nothing but layout. */
+.ae-btn {
+	display: inline-flex;
+	background: none;
+	border: 0;
+	padding: 0;
+	border-radius: 0;
+}
+
+.ae-btn .wp-block-button__link,
+.ae-btn .wp-element-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--ae-space-sm);
+	height: 40px;
+	padding-inline: var(--ae-space-md);
+	border-radius: var(--ae-radius);
+	border: 1px solid transparent;
+	font-family: var(--ae-font-body);
+	font-size: var(--ae-fs-label);
+	font-weight: 600;
+	letter-spacing: var(--ae-ls-label);
+	text-transform: uppercase;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color var(--ae-transition), border-color var(--ae-transition), color var(--ae-transition);
+}
+
+.ae-hero__actions .wp-block-buttons {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--ae-space-md);
+	margin: 0;
+}
+
+.ae-hero__actions .wp-block-button {
+	margin: 0;
+}
+
+/* PRIMARY — amber. Reserved for genuine calls to action. */
+.ae-btn--primary .wp-block-button__link,
+.ae-btn--primary .wp-element-button {
+	background-color: var(--ae-amber);
+	color: var(--ae-navy);
+}
+
+.ae-btn--primary .wp-block-button__link:hover,
+.ae-btn--primary .wp-block-button__link:focus,
+.ae-btn--primary .wp-element-button:hover,
+.ae-btn--primary .wp-element-button:focus {
+	background-color: var(--ae-amber-hover);
+	color: var(--ae-navy);
+}
+
+/* SECONDARY — navy solid. */
+.ae-btn--secondary .wp-block-button__link,
+.ae-btn--secondary .wp-element-button {
+	background-color: var(--ae-navy);
+	color: var(--ae-text-on-dark);
+}
+
+.ae-btn--secondary .wp-block-button__link:hover,
+.ae-btn--secondary .wp-element-button:hover {
+	background-color: var(--ae-slate);
+	color: var(--ae-text-on-dark);
+}
+
+/* OUTLINE — transparent with hairline border. */
+.ae-btn--outline .wp-block-button__link,
+.ae-btn--outline .wp-element-button {
+	background-color: transparent;
+	border-color: var(--ae-border-strong);
+	color: var(--ae-slate);
+}
+
+.ae-btn--outline .wp-block-button__link:hover,
+.ae-btn--outline .wp-element-button:hover {
+	background-color: var(--ae-surface-subtle);
+	border-color: var(--ae-navy);
+	color: var(--ae-navy);
+}
+
+/* Outline button sitting on a dark band needs inverting. */
+.ae-on-dark .ae-btn--outline .wp-block-button__link,
+.ae-hero .ae-btn--outline .wp-block-button__link,
+.ae-interior-hero .ae-btn--outline .wp-block-button__link,
+.ae-cta .ae-btn--outline .wp-block-button__link,
+.ae-on-dark .ae-btn--outline .wp-element-button,
+.ae-hero .ae-btn--outline .wp-element-button,
+.ae-interior-hero .ae-btn--outline .wp-element-button,
+.ae-cta .ae-btn--outline .wp-element-button {
+	border-color: rgba(255, 255, 255, 0.4);
+	color: var(--ae-text-on-dark);
+}
+
+.ae-on-dark .ae-btn--outline .wp-block-button__link:hover,
+.ae-hero .ae-btn--outline .wp-block-button__link:hover,
+.ae-interior-hero .ae-btn--outline .wp-block-button__link:hover,
+.ae-cta .ae-btn--outline .wp-block-button__link:hover,
+.ae-on-dark .ae-btn--outline .wp-element-button:hover,
+.ae-hero .ae-btn--outline .wp-element-button:hover,
+.ae-interior-hero .ae-btn--outline .wp-element-button:hover,
+.ae-cta .ae-btn--outline .wp-element-button:hover {
+	background-color: rgba(255, 255, 255, 0.1);
+	border-color: #fff;
+	color: #fff;
+}
+
+.ae-btn--lg .wp-block-button__link,
+.ae-btn--lg .wp-element-button {
+	height: 48px;
+	padding-inline: var(--ae-space-lg);
+}
+
+/* Non-block buttons (the WhatsApp float, plain links) still need the base
+   treatment, since they are a single <a> with no inner element. */
+a.ae-btn {
+	height: 40px;
+	padding-inline: var(--ae-space-md);
+	border-radius: var(--ae-radius);
+	font-size: var(--ae-fs-label);
+	font-weight: 600;
+	letter-spacing: var(--ae-ls-label);
+	text-transform: uppercase;
+	text-decoration: none;
+}
+
+/* ============================================================================
+   4. CHIPS / TAGS
+   ============================================================================
+   Rectangular, 2px radius, 24px tall. Never pill-shaped.
+   ========================================================================= */
+
+.ae-chip {
+	display: inline-flex;
+	align-items: center;
+	height: 24px;
+	padding-inline: var(--ae-space-sm);
+	border-radius: var(--ae-radius-sm);
+	border: 1px solid var(--ae-border-strong);
+	background-color: var(--ae-surface-panel);
+	color: var(--ae-slate);
+	font-size: var(--ae-fs-caption);
+	font-weight: 600;
+	letter-spacing: var(--ae-ls-label);
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+/* Status variants — used for compliance/verification indicators. */
+.ae-chip--approved {
+	background-color: var(--ae-status-approved-bg);
+	border-color: var(--ae-status-approved-fg);
+	color: var(--ae-status-approved-fg);
+}
+
+.ae-chip--pending {
+	background-color: var(--ae-status-pending-bg);
+	border-color: var(--ae-status-pending-fg);
+	color: var(--ae-status-pending-fg);
+}
+
+.ae-chip--critical {
+	background-color: var(--ae-status-critical-bg);
+	border-color: var(--ae-status-critical-fg);
+	color: var(--ae-status-critical-fg);
+}
+
+.ae-chip-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ae-space-sm);
+}
+
+/* ============================================================================
+   5. CARDS
+   ============================================================================
+   Flat: 1px hairline outline, no drop shadow. Interaction is signalled by
+   the border shifting to navy, not by the card lifting.
+   ========================================================================= */
+
+/* A grid column can never be narrower than its content unless we say so.
+   Without min-width:0 a long unbroken string (a standard code such as
+   "DNV-ST-F101", or a client-supplied part number) forces the whole grid
+   wider than the viewport and the page scrolls sideways on mobile. */
+.ae-grid > *,
+.ae-card-grid > *,
+.ae-steps > * {
+	min-width: 0;
+}
+
+/* Long technical identifiers must be allowed to wrap rather than overflow. */
+.ae-data-card__val,
+.ae-card__text,
+.ae-project__text,
+.ae-step__text {
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+.ae-card {
+	display: flex;
+	flex-direction: column;
+	background-color: var(--ae-surface);
+	border: 1px solid var(--ae-border);
+	border-radius: var(--ae-radius);
+	overflow: hidden;
+	transition: border-color var(--ae-transition);
+}
+
+.ae-card:hover { border-color: var(--ae-navy); }
+
+/* Optional header band, 32px tall, as described in the design system. */
+.ae-card__band {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	height: 32px;
+	padding-inline: var(--ae-space-md);
+	background-color: var(--ae-surface-subtle);
+	border-bottom: 1px solid var(--ae-border);
+	font-size: var(--ae-fs-eyebrow);
+	font-weight: 700;
+	letter-spacing: var(--ae-ls-eyebrow);
+	text-transform: uppercase;
+	color: var(--ae-text-muted);
+}
+
+.ae-card__body {
+	padding: var(--ae-space-lg);
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+.ae-card__title {
+	font-family: var(--ae-font-headline);
+	font-size: var(--ae-fs-h3);
+	line-height: var(--ae-lh-h3);
+	font-weight: 600;
+	margin-bottom: var(--ae-space-sm);
+}
+
+.ae-card__text {
+	font-size: var(--ae-fs-body-sm);
+	line-height: var(--ae-lh-body-sm);
+	color: var(--ae-text-secondary);
+	margin-bottom: var(--ae-space-md);
+}
+
+.ae-card__footer {
+	margin-top: auto;
+	padding-top: var(--ae-space-md);
+	border-top: 1px solid var(--ae-border);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: var(--ae-fs-label);
+	font-weight: 600;
+	color: var(--ae-navy);
+}
+
+/* The whole card is clickable; the link itself is invisible. */
+.ae-card--link { position: relative; }
+
+.ae-card--link .ae-card__link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+/* ============================================================================
+   6. HERO — HOME
+   ========================================================================= */
+
+.ae-hero {
+	position: relative;
+	background-color: var(--ae-navy);
+	color: var(--ae-text-on-dark);
+	overflow: hidden;
+}
+
+.ae-hero__media {
+	position: absolute;
+	inset: 0;
+	background-size: cover;
+	background-position: center;
+	opacity: 0.28;
+}
+
+/* Keeps headline contrast acceptable regardless of the photo supplied. */
+.ae-hero__scrim {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, rgba(10, 26, 47, 0.95) 0%, rgba(10, 26, 47, 0.65) 60%, rgba(10, 26, 47, 0.45) 100%);
+}
+
+.ae-hero__inner {
+	position: relative;
+	padding-block: 6rem;
+	max-width: 48rem;
+}
+
+@media (max-width: 768px) {
+	.ae-hero__inner { padding-block: 3.5rem; }
+}
+
+.ae-hero__title {
+	font-size: var(--ae-fs-hero);
+	line-height: var(--ae-lh-hero);
+	letter-spacing: var(--ae-ls-hero);
+	font-weight: 700;
+	color: var(--ae-text-on-dark);
+	margin-bottom: var(--ae-space-md);
+}
+
+@media (max-width: 768px) {
+	.ae-hero__title {
+		font-size: var(--ae-fs-hero-mobile);
+		line-height: var(--ae-lh-hero-mobile);
+	}
+}
+
+.ae-hero__lede {
+	font-size: var(--ae-fs-body-lg);
+	line-height: var(--ae-lh-body-lg);
+	color: rgba(255, 255, 255, 0.85);
+	margin-bottom: var(--ae-space-lg);
+	max-width: 40rem;
+}
+
+.ae-hero__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ae-space-md);
+	align-items: center;
+}
+
+/* ============================================================================
+   7. COMPACT INTERIOR HERO — service detail pages
+   ============================================================================
+   Shorter than the home hero, and carries the breadcrumb.
+   ========================================================================= */
+
+.ae-interior-hero {
+	position: relative;
+	background-color: var(--ae-navy);
+	color: var(--ae-text-on-dark);
+	overflow: hidden;
+}
+
+.ae-interior-hero__inner {
+	position: relative;
+	padding-block: var(--ae-space-xl) 3rem;
+	max-width: 56rem;
+}
+
+.ae-interior-hero__title {
+	font-size: var(--ae-fs-h1);
+	line-height: var(--ae-lh-h1);
+	font-weight: 700;
+	color: var(--ae-text-on-dark);
+	margin-block: var(--ae-space-sm) var(--ae-space-md);
+}
+
+.ae-interior-hero__lede {
+	font-size: var(--ae-fs-body-lg);
+	line-height: var(--ae-lh-body-lg);
+	color: rgba(255, 255, 255, 0.85);
+	margin-bottom: var(--ae-space-lg);
+}
+
+/* ============================================================================
+   8. BREADCRUMB
+   ========================================================================= */
+
+.ae-breadcrumb {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--ae-space-sm);
+	font-size: var(--ae-fs-eyebrow);
+	font-weight: 700;
+	letter-spacing: var(--ae-ls-eyebrow);
+	text-transform: uppercase;
+	margin-bottom: var(--ae-space-md);
+}
+
+.ae-breadcrumb a {
+	color: var(--ae-text-on-dark-muted);
+	text-decoration: none;
+	transition: color var(--ae-transition);
+}
+
+.ae-breadcrumb a:hover { color: var(--ae-text-on-dark); }
+
+.ae-breadcrumb__sep { color: rgba(255, 255, 255, 0.3); }
+
+.ae-breadcrumb__current { color: var(--ae-amber); }
+
+/* ============================================================================
+   9. TRUST BAR — statistics
+   ========================================================================= */
+
+.ae-stats {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: var(--ae-space-md);
+}
+
+@media (max-width: 768px) {
+	.ae-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+.ae-stat {
+	background-color: var(--ae-surface);
+	border: 1px solid var(--ae-border);
+	border-radius: var(--ae-radius);
+	padding: var(--ae-space-lg);
+}
+
+.ae-stat__value {
+	font-family: var(--ae-font-headline);
+	font-size: var(--ae-fs-h2);
+	line-height: var(--ae-lh-h2);
+	font-weight: 700;
+	color: var(--ae-navy);
+	font-variant-numeric: tabular-nums;
+}
+
+.ae-stat__label {
+	font-size: var(--ae-fs-body-sm);
+	color: var(--ae-text-muted);
+	margin-top: var(--ae-space-xs);
+}
+
+/* ============================================================================
+   10. DATA TABLE / SERVICE METADATA CARD
+   ============================================================================
+   The "Service data card" from §6. Rows alternate surface tones; labels sit
+   left in uppercase, values right-aligned in tabular figures.
+   ========================================================================= */
+
+.ae-data-card {
+	border: 1px solid var(--ae-border);
+	border-radius: var(--ae-radius);
+	overflow: hidden;
+	background-color: var(--ae-surface);
+}
+
+.ae-data-card__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	height: 40px;
+	padding-inline: var(--ae-space-md);
+	background-color: var(--ae-navy);
+	color: var(--ae-text-on-dark);
+	font-size: var(--ae-fs-eyebrow);
+	font-weight: 700;
+	letter-spacing: var(--ae-ls-eyebrow);
+	text-transform: uppercase;
+}
+
+.ae-data-card__row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--ae-space-md);
+	padding: var(--ae-space-sm) var(--ae-space-md);
+	font-size: var(--ae-fs-body-sm);
+	border-bottom: 1px solid var(--ae-border);
+}
+
+.ae-data-card__row:last-child { border-bottom: 0; }
+.ae-data-card__row:nth-child(odd) { background-color: var(--ae-surface-subtle); }
+
+.ae-data-card__key {
+	font-size: var(--ae-fs-label);
+	font-weight: 600;
+	letter-spacing: var(--ae-ls-label);
+	text-transform: uppercase;
+	color: var(--ae-text-muted);
+	flex-shrink: 0;
+}
+
+.ae-data-card__val {
+	text-align: right;
+	font-weight: 500;
+	color: var(--ae-text-primary);
+	font-variant-numeric: tabular-nums;
+	min-width: 0;
+}
+
+/* Below the tablet breakpoint the label/value pair stacks. The label stays
+   legible and the value wraps instead of forcing horizontal scroll. */
+@media (max-width: 900px) {
+	.ae-data-card__row { flex-direction: column; align-items: flex-start; gap: var(--ae-space-xs); }
+	.ae-data-card__val { text-align: left; }
+	.ae-data-card__key { white-space: normal; }
+}
+
+.ae-data-card__key {
+	white-space: nowrap;
+}
+
+/* ============================================================================
+   11. METHODOLOGY — numbered 4-step strip
+   =========================================================================== */
+
+.ae-steps {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: var(--ae-space-md);
+	position: relative;
+}
+
+@media (max-width: 1024px) {
+	.ae-steps { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+	.ae-steps { grid-template-columns: 1fr; }
+}
+
+.ae-step {
+	background-color: var(--ae-surface);
+	border: 1px solid var(--ae-border);
+	border-radius: var(--ae-radius);
+	padding: var(--ae-space-md);
+}
+
+.ae-step__num {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: var(--ae-radius);
+	background-color: var(--ae-navy);
+	color: var(--ae-text-on-dark);
+	font-family: var(--ae-font-headline);
+	font-size: var(--ae-fs-h4);
+	font-weight: 700;
+	margin-bottom: var(--ae-space-md);
+	font-variant-numeric: tabular-nums;
+}
+
+.ae-step__label {
+	font-size: var(--ae-fs-label);
+	font-weight: 600;
+	letter-spacing: var(--ae-ls-label);
+	text-transform: uppercase;
+	color: var(--ae-text-muted);
+	display: block;
+	margin-bottom: var(--ae-space-xs);
+}
+
+.ae-step__title {
+	font-family: var(--ae-font-headline);
+	font-size: var(--ae-fs-h4);
+	line-height: var(--ae-lh-h4);
+	font-weight: 600;
+	margin-bottom: var(--ae-space-sm);
+}
+
+.ae-step__text {
+	font-size: var(--ae-fs-body-sm);
+	line-height: var(--ae-lh-body-sm);
+	color: var(--ae-text-secondary);
+}
+
+/* ============================================================================
+   12. PROJECT CARD
+   ========================================================================= */
+
+.ae-project {
+	display: flex;
+	flex-direction: column;
+	background-color: var(--ae-surface);
+	border: 1px solid var(--ae-border);
+	border-radius: var(--ae-radius);
+	overflow: hidden;
+	transition: border-color var(--ae-transition);
+}
+
+.ae-project:hover { border-color: var(--ae-navy); }
+
+/*
+ * Media area: a fixed 16:9 box that every image fills.
+ *
+ * 16:9 rather than 4:3 because the generated facility photography is mostly
+ * 16:9, and a 16:9 crop of the two 4:3 files loses less than the reverse.
+ *
+ * The `img` selector is deliberately broad (any img, not just .ae-project__img)
+ * so the rule still applies if a card is later edited in the block editor and
+ * the class is dropped. `position: absolute` is what guarantees the fill: the
+ * media box owns the aspect ratio and the image is pinned to it, so no
+ * intrinsic image dimension can influence the card height. Without this the
+ * 4:3 and 16:9 files produced visibly different card heights.
+ */
+.ae-project__media {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	background-color: var(--ae-navy);
+	overflow: hidden;
+}
+
+.ae-project__media img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+	display: block;
+}
+
+.ae-project__tags {
+	position: absolute;
+	top: var(--ae-space-sm);
+	left: var(--ae-space-sm);
+	display: flex;
+	gap: var(--ae-space-xs);
+}
+
+/*
+ * Small print under a grid, e.g. the note that facility imagery is
+ * illustrative rather than documentary. Deliberately quiet: it is a
+ * disclosure, not a selling point, so it must not compete with the cards.
+ */
+.single-content .ae-section-note,
+.ae-section-note {
+	margin-top: var(--ae-space-lg);
+	margin-bottom: 0;
+	font-size: var(--ae-fs-small);
+	line-height: 1.6;
+	color: var(--ae-neutral);
+	max-width: 44rem;
+}
+
+/*
+ * Card body: everything above the meta strip.
+ *
+ * `flex: 1` makes this the growing element so the card fills the grid row,
+ * and that growth is what pushes the meta strip to the bottom edge. It must
+ * NOT centre its own content — the earlier version inherited a centring
+ * context that pushed the title down and left a ~40px gap under the image.
+ * Text starts directly under the media and flows naturally.
+ */
+.ae-project__body {
+	padding: var(--ae-space-lg);
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+}
+
+.ae-project__title {
+	font-family: var(--ae-font-headline);
+	font-size: var(--ae-fs-h4);
+	line-height: var(--ae-lh-h4);
+	font-weight: 600;
+	margin-top: 0;
+	margin-bottom: var(--ae-space-sm);
+}
+
+/*
+ * Description text.
+ *
+ * `min-height` reserves room for four lines, which is the longest description
+ * in the set. Without it a three-line description lets the card body end
+ * higher, and although `margin-top: auto` on the meta strip still pins that
+ * strip to the bottom, the visual rhythm between image and strip differs from
+ * card to card. Reserving the space makes the text block a consistent depth.
+ *
+ * The height is derived from the line-height token rather than hard-coded,
+ * so changing --ae-lh-body-sm keeps the reservation correct.
+ */
+.ae-project__text {
+	font-size: var(--ae-fs-body-sm);
+	line-height: var(--ae-lh-body-sm);
+	color: var(--ae-text-secondary);
+	margin-bottom: 0;
+	min-height: calc(4 * var(--ae-lh-body-sm));
+}
+
+/*
+ * Meta strip, pinned to the bottom of the card.
+ *
+ * `margin-top: auto` is the fix for the zig-zag divider: without it the strip
+ * sits immediately after the description, so a card whose description runs to
+ * four lines pushes its strip lower than its neighbours' and the grey band
+ * and hairline rule stop lining up across the row. With `auto` the strip is
+ * pushed to the card's end, so every strip in a row starts at the same y
+ * regardless of description length.
+ *
+ * A minimum height keeps single-line strips (short location, short status)
+ * the same depth as taller ones.
+ */
+.ae-project__meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ae-space-sm);
+	margin-top: auto;
+	min-height: 3.25rem;
+	padding: var(--ae-space-sm) var(--ae-space-lg);
+	background-color: var(--ae-surface-subtle);
+	border-top: 1px solid var(--ae-border);
+	font-size: var(--ae-fs-label);
+	color: var(--ae-text-muted);
+}
+
+.ae-project__meta p {
+	margin: 0;
+}
+
+.ae-project__meta strong {
+	color: var(--ae-text-primary);
+	font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   13. CTA BAND
+   ========================================================================= */
+
+.ae-cta {
+	background-color: var(--ae-navy);
+	color: var(--ae-text-on-dark);
+	padding-block: var(--ae-space-xl);
+}
+
+.ae-cta__inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ae-space-xl);
+	flex-wrap: wrap;
+}
+
+.ae-cta__title {
+	font-size: var(--ae-fs-h1);
+	line-height: var(--ae-lh-h1);
+	font-weight: 700;
+	color: var(--ae-text-on-dark);
+	margin-bottom: var(--ae-space-sm);
+}
+
+.ae-cta__text {
+	color: rgba(255, 255, 255, 0.8);
+	max-width: 36rem;
+}
+
+.ae-cta__actions {
+	display: flex;
+	gap: var(--ae-space-md);
+	flex-wrap: wrap;
+	flex-shrink: 0;
+}
+
+/* ============================================================================
+   14. FLOATING WHATSAPP CTA
+   ============================================================================
+   Required by §9. Square-ish (4px radius), never a circle — circles are
+   forbidden by the design system except for status dots.
+   ========================================================================= */
+
+.ae-whatsapp-float {
+	position: fixed;
+	right: var(--ae-space-lg);
+	bottom: var(--ae-space-lg);
+	z-index: 90;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ae-space-sm);
+	height: 48px;
+	padding-inline: var(--ae-space-md);
+	border-radius: var(--ae-radius);
+	background-color: #128c7e;
+	color: #fff;
+	font-size: var(--ae-fs-label);
+	font-weight: 600;
+	letter-spacing: var(--ae-ls-label);
+	text-transform: uppercase;
+	text-decoration: none;
+	box-shadow: var(--ae-shadow-overlay);
+	transition: background-color var(--ae-transition);
+}
+
+.ae-whatsapp-float:hover {
+	background-color: #0f7367;
+	color: #fff;
+}
+
+@media (max-width: 640px) {
+	.ae-whatsapp-float {
+		right: var(--ae-space-md);
+		bottom: var(--ae-space-md);
+		height: 44px;
+	}
+}
+
+/* ============================================================================
+   15. REVEAL ON SCROLL
+   ============================================================================
+   The only animation in the design. Applied by assets/js/reveal.js.
+
+   IMPORTANT — how this is made safe:
+
+   The naive approach (hide everything, reveal on scroll) means content is
+   invisible until the user scrolls. If the script fails to load, is blocked,
+   or the visitor is a crawler that does not scroll, the page appears empty.
+   That is a content-availability bug, not a cosmetic one.
+
+   So the animation is treated as progressive enhancement only:
+
+     1. Content is VISIBLE by default — no rule hides it.
+     2. Only once the script has confirmed it can observe elements does it
+        add `.ae-reveal--armed` to <html>, and only that class enables hiding.
+     3. The observer reveals each element, then unobserves it.
+     4. A safety timeout reveals everything regardless, so a missed
+        intersection can never leave a section permanently hidden.
+     5. prefers-reduced-motion skips the whole thing.
+
+   Net effect: with JS, a fade-in. Without JS, a normal page.
+   ========================================================================= */
+
+.ae-reveal {
+	opacity: 1;
+}
+
+/* Hiding is opt-in, and only after JS has armed the page. */
+.ae-reveal--armed .ae-reveal:not(.is-visible) {
+	opacity: 0;
+	transform: translateY(12px);
+}
+
+.ae-reveal {
+	transition: opacity 400ms ease, transform 400ms ease;
+}
+
+/* Once revealed, remove the transform so it cannot interfere with
+   position: sticky or fixed children. */
+.ae-reveal.is-visible {
+	opacity: 1;
+	transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ae-reveal,
+	.ae-reveal--armed .ae-reveal:not(.is-visible) {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+}
+
+/* ============================================================================
+   16. CONTENT STATUS MARKERS
+   ============================================================================
+   The client has not supplied content yet, and will edit the site themselves
+   once it is live. That makes two different kinds of "not final" content, and
+   they must not look the same:
+
+   (a) .ae-draft — generic sentences written as a starting point. Low risk:
+       if they are wrong, the client simply rewrites them. These read as
+       normal copy and should not shout.
+
+   (b) .ae-tbd — fields asserting a FACT: applicable standards, certification
+       numbers, project names, dates, quantities. These are deliberately left
+       EMPTY. Inventing a compliance claim (e.g. "ASME B31.8 compliant") that
+       the client cannot substantiate is a legal exposure for them, not a
+       cosmetic detail. See project brief section 14.
+
+   Do not fill a .ae-tbd with plausible-looking text. If a value is unknown,
+   it stays unknown until the client confirms it.
+   ========================================================================= */
+
+/* (a) DRAFT COPY — ordinary-looking text, quietly marked. */
+.ae-draft {
+	color: var(--ae-text-secondary);
+}
+
+/* (b) TO BE CONFIRMED — visually subdued, but unmistakably not final.
+   Muted grey rather than amber, so it does not compete with the CTA colour
+   or make a half-finished page look alarming. */
+.ae-tbd {
+	display: inline-block;
+	max-width: 100%;
+	color: var(--ae-text-muted);
+	font-style: italic;
+	font-size: var(--ae-fs-body-sm);
+	background-color: var(--ae-surface-panel);
+	border-radius: var(--ae-radius-sm);
+	padding: 2px var(--ae-space-sm);
+	overflow-wrap: anywhere;
+}
+
+.ae-tbd::before {
+	content: "[";
+	font-style: normal;
+	color: var(--ae-border-strong);
+}
+
+.ae-tbd::after {
+	content: "]";
+	font-style: normal;
+	color: var(--ae-border-strong);
+}
+
+/* On navy surfaces the grey would disappear; lift it to a cool light tone. */
+.ae-on-dark .ae-tbd,
+.ae-hero .ae-tbd,
+.ae-interior-hero .ae-tbd,
+.ae-cta .ae-tbd {
+	background-color: rgba(255, 255, 255, 0.08);
+	color: var(--ae-text-on-dark-muted);
+}
+
+.ae-on-dark .ae-tbd::before,
+.ae-on-dark .ae-tbd::after,
+.ae-hero .ae-tbd::before,
+.ae-hero .ae-tbd::after,
+.ae-interior-hero .ae-tbd::before,
+.ae-interior-hero .ae-tbd::after,
+.ae-cta .ae-tbd::before,
+.ae-cta .ae-tbd::after {
+	color: rgba(255, 255, 255, 0.35);
+}
+
+/* Multi-line TBD fields (whole paragraphs awaiting facts) behave as blocks. */
+p.ae-tbd,
+div.ae-tbd { display: block; }
+
+/* ============================================================================
+   17. HEADER & FOOTER OVERRIDES (KADENCE)
+   ========================================================================= */
+
+#masthead {
+	border-bottom: 1px solid var(--ae-border);
+	background-color: var(--ae-surface);
+}
+
+/*
+ * Header logo.
+ *
+ * The site-title text that Kadence normally prints beside the logo is disabled
+ * at the source via the `logo_layout` theme mod (include = "logo"), not hidden
+ * with CSS. See docs/ for the reasoning — a wordmark logo already states the
+ * company name, so the adjacent text was a duplicate.
+ *
+ * `width: auto` is required: Kadence's own rule `.site-branding a.brand img`
+ * sets `max-width: 200px`, which would otherwise squash the 1142x334 artwork
+ * into a distorted sliver.
+ */
+#masthead .site-branding a.brand.has-logo-image img.custom-logo {
+	width: auto;
+	max-width: none;
+	height: 52px;
+}
+
+@media (max-width: 768px) {
+	#masthead .site-branding a.brand.has-logo-image img.custom-logo {
+		height: 40px;
+	}
+}
+
+#masthead .site-title {
+	font-family: var(--ae-font-heading);
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	color: var(--ae-navy);
+}
+
+.main-navigation .primary-menu-container > ul > li.menu-item > a {
+	font-family: var(--ae-font-body);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	color: var(--ae-text-secondary);
+	transition: color 150ms ease;
+}
+
+.main-navigation .primary-menu-container > ul > li.menu-item > a:hover,
+.main-navigation .primary-menu-container > ul > li.menu-item.current-menu-item > a {
+	color: var(--ae-navy);
+	font-weight: 600;
+}
+
+#colophon,
+#colophon .site-footer-wrap {
+	background-color: var(--ae-navy);
+	color: var(--ae-text-on-dark-muted);
+	border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/*
+ * Pull the footer flush against the band above it.
+ *
+ * Verified markup order (not assumed):
+ *   .content-area > .site-main > .entry-content-wrap > .entry-content.single-content > .ae-footer
+ *
+ * Our footer is a block inside the page content, so Kadence's content
+ * padding applies below it. That showed up as a white strip between the CTA
+ * band and the footer, making the footer read as detached.
+ *
+ * Only the BOTTOM padding is removed, and only on pages whose content ends
+ * with our footer, so Kadence's spacing survives on any other template.
+ * `:has()` keeps this self-limiting: a page without .ae-footer is untouched.
+ */
+.content-area:has(.ae-footer),
+.entry-content-wrap:has(.ae-footer),
+.entry-content:has(.ae-footer) {
+	padding-bottom: 0;
+	margin-bottom: 0;
+}
+
+.content-area:has(.ae-footer) > .site-main,
+.entry-content:has(.ae-footer) > .ae-footer {
+	margin-bottom: 0;
+}
+
+#colophon a {
+	color: var(--ae-text-on-dark);
+	text-decoration: none;
+}
+
+#colophon a:hover {
+	color: var(--ae-amber);
+}
+
+/* ============================================================================
+   18. DATA TABLES — project experience
+   ========================================================================= */
+
+/*
+ * The table has 6 columns and the scope column carries long technical prose,
+ * so it needs to scroll horizontally on anything narrow rather than squash
+ * into unreadable slivers. `overflow-x: auto` on the wrapper is what allows
+ * that; without a wrapper the table would force the whole page to scroll.
+ */
+.ae-table-wrap {
+	overflow-x: auto;
+	border: 1px solid var(--ae-border);
+	border-radius: var(--ae-radius);
+	background-color: var(--ae-surface);
+	/* Contain the scroll region so focus rings and borders are not clipped. */
+	-webkit-overflow-scrolling: touch;
+}
+
+.ae-table {
+	width: 100%;
+	min-width: 60rem;
+	border-collapse: collapse;
+	font-size: var(--ae-fs-body-sm);
+	line-height: var(--ae-lh-body-sm);
+}
+
+/*
+ * Screen-reader-only caption. The heading above already says "Project
+ * experience", so showing it again would be noise — but a table without a
+ * caption is hard to navigate with a screen reader.
+ */
+.ae-table__caption {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.ae-table thead th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background-color: var(--ae-slate, #1e293b);
+	color: var(--ae-text-on-dark);
+	font-family: var(--ae-font-headline);
+	font-size: var(--ae-fs-label);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	text-align: left;
+	padding: var(--ae-space-sm) var(--ae-space-md);
+	white-space: nowrap;
+}
+
+.ae-table tbody th,
+.ae-table tbody td {
+	padding: var(--ae-space-md);
+	vertical-align: top;
+	border-top: 1px solid var(--ae-border);
+	color: var(--ae-text-secondary);
+}
+
+/* The project name is the row header, so it carries the emphasis. */
+.ae-table tbody th {
+	font-weight: 600;
+	color: var(--ae-text-primary);
+	min-width: 14rem;
+}
+
+.ae-table tbody td:nth-child(2) {
+	min-width: 22rem;
+}
+
+/* Zebra striping via a tonal step — the design system rejects shadows. */
+.ae-table tbody tr:nth-child(even) {
+	background-color: var(--ae-surface-subtle);
+}
+
+.ae-table tbody tr:hover {
+	background-color: var(--ae-canvas);
+}
+
+/*
+ * Below the tablet breakpoint the table becomes a stack of cards. Each cell
+ * prints its own column name from `data-label`, because the header row is no
+ * longer visible once the rows stack.
+ */
+@media (max-width: 768px) {
+	.ae-table-wrap {
+		overflow-x: visible;
+		border: 0;
+		background: transparent;
+	}
+
+	.ae-table,
+	.ae-table tbody,
+	.ae-table tr,
+	.ae-table th,
+	.ae-table td {
+		display: block;
+		width: auto;
+	}
+
+	.ae-table {
+		min-width: 0;
+	}
+
+	.ae-table thead {
+		/* Visually hidden rather than removed: keeps the semantics intact. */
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.ae-table tbody tr {
+		border: 1px solid var(--ae-border);
+		border-radius: var(--ae-radius);
+		margin-bottom: var(--ae-space-md);
+		padding: var(--ae-space-sm);
+		background-color: var(--ae-surface);
+	}
+
+	.ae-table tbody tr:nth-child(even) {
+		background-color: var(--ae-surface);
+	}
+
+	.ae-table tbody th,
+	.ae-table tbody td {
+		border-top: 0;
+		padding: var(--ae-space-xs) var(--ae-space-sm);
+	}
+
+	.ae-table tbody th {
+		min-width: 0;
+		font-size: var(--ae-fs-body);
+		margin-bottom: var(--ae-space-xs);
+	}
+
+	.ae-table tbody td::before {
+		content: attr(data-label);
+		display: block;
+		font-size: var(--ae-fs-caption);
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--ae-text-muted);
+		margin-bottom: 2px;
+	}
+}
+
+/* ============================================================================
+   19. HOME ABOUT MEDIA & CLIENTS GRID
+   ========================================================================= */
+
+.wp-block-columns.ae-grid.ae-home-about__grid {
+	align-items: center;
+}
+
+.ae-home-about__media {
+	margin: 0;
+	border-radius: var(--ae-radius);
+	overflow: hidden;
+	border: 1px solid var(--ae-border);
+	background-color: var(--ae-navy);
+}
+
+.ae-home-about__media img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 10;
+	object-fit: cover;
+}
+
+.ae-clients-head {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: var(--ae-space-md);
+	margin-bottom: var(--ae-space-lg);
+	flex-wrap: wrap;
+}
+
+.ae-clients-head .ae-section-title {
+	margin-bottom: 0;
+}
+
+.ae-clients-nav {
+	display: flex;
+	align-items: center;
+	gap: var(--ae-space-xs);
+}
+
+.ae-clients-arrow {
+	width: 40px;
+	height: 40px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background-color: var(--ae-surface);
+	border: 1px solid var(--ae-border-strong);
+	border-radius: var(--ae-radius);
+	color: var(--ae-navy);
+	font-size: 16px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.ae-clients-arrow:hover {
+	background-color: var(--ae-navy);
+	border-color: var(--ae-navy);
+	color: var(--ae-text-on-dark);
+}
+
+.ae-clients-carousel {
+	overflow: hidden;
+	width: 100%;
+}
+
+.ae-clients-track {
+	display: flex;
+	gap: var(--ae-space-sm);
+	transition: transform 0.45s ease;
+	will-change: transform;
+}
+
+.ae-client-tile {
+	flex: 0 0 calc((100% - (5 * var(--ae-space-sm))) / 6);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 92px;
+	padding: var(--ae-space-sm) var(--ae-space-md);
+	background-color: var(--ae-surface);
+	border: 1px solid var(--ae-border);
+	border-radius: var(--ae-radius);
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ae-client-tile:hover {
+	border-color: var(--ae-navy);
+	box-shadow: 0 2px 8px rgba(10, 26, 47, 0.06);
+}
+
+.ae-client-tile img {
+	display: block;
+	max-width: 100%;
+	max-height: 56px;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+}
+
+.ae-client-tile--wordmark span {
+	font-family: var(--ae-font-headline);
+	font-size: var(--ae-fs-body);
+	line-height: 1.3;
+	font-weight: 700;
+	color: var(--ae-navy);
+	text-align: center;
+}
+
+@media (max-width: 1024px) {
+	.ae-client-tile {
+		flex: 0 0 calc((100% - (2 * var(--ae-space-sm))) / 3);
+	}
+}
+
+@media (max-width: 540px) {
+	.ae-client-tile {
+		flex: 0 0 calc((100% - var(--ae-space-sm)) / 2);
+	}
+}
+
+/* ============================================================================
+   20. IMAGE HOVER ANIMATIONS & LIGHTBOX PREVIEW (LARGE IMAGES ONLY)
+   ========================================================================= */
+
+.ae-project {
+	transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.ae-project:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 8px 24px rgba(10, 26, 47, 0.08);
+}
+
+.ae-project__media img,
+.ae-home-about__media img {
+	cursor: zoom-in;
+	transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ae-project__media:hover img,
+.ae-home-about__media:hover img {
+	transform: scale(1.04);
+}
+
+.ae-lightbox {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--ae-space-lg);
+	background-color: rgba(10, 26, 47, 0.9);
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.ae-lightbox.is-open {
+	opacity: 1;
+	visibility: visible;
+}
+
+.ae-lightbox__dialog {
+	position: relative;
+	max-width: min(1100px, 94vw);
+	max-height: 90vh;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	transform: scale(0.97);
+	transition: transform 0.22s ease;
+}
+
+.ae-lightbox.is-open .ae-lightbox__dialog {
+	transform: scale(1);
+}
+
+.ae-lightbox__img {
+	display: block;
+	max-width: 100%;
+	max-height: calc(90vh - 56px);
+	width: auto;
+	height: auto;
+	border-radius: var(--ae-radius);
+	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+	background-color: var(--ae-navy);
+}
+
+.ae-lightbox__caption {
+	margin: var(--ae-space-sm) 0 0;
+	font-family: var(--ae-font-body);
+	font-size: var(--ae-fs-body-sm);
+	line-height: var(--ae-lh-body-sm);
+	color: var(--ae-text-on-dark-muted);
+	text-align: center;
+}
+
+.ae-lightbox__close {
+	position: fixed;
+	top: var(--ae-space-md);
+	right: var(--ae-space-md);
+	width: 42px;
+	height: 42px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--ae-radius);
+	border: 1px solid rgba(255, 255, 255, 0.24);
+	background-color: rgba(10, 26, 47, 0.75);
+	color: var(--ae-text-on-dark);
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+	transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ae-lightbox__close:hover {
+	background-color: var(--ae-amber);
+	border-color: var(--ae-amber);
+	color: var(--ae-navy);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ae-project,
+	.ae-project__media img,
+	.ae-home-about__media img,
+	.ae-lightbox,
+	.ae-lightbox__dialog {
+		transition: none;
+	}
+}

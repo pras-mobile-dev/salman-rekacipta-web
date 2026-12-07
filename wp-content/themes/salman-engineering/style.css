@@ -1,0 +1,24 @@
+/*
+Theme Name: Salman Engineering (Kadence Child)
+Theme URI: https://example.local/
+Description: Child theme for the SALMAN Solusi Rekacipta oil & gas engineering company profile. Carries the approved design tokens from the Stitch mockup: navy/slate/amber, Manrope + Inter, 4px radius, hairline borders, no shadows.
+Author: Vindy
+Template: kadence
+Version: 0.1.0
+Requires at least: 6.4
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: salman-engineering
+*/
+
+/* ---------------------------------------------------------------
+   NOTE ON STRUCTURE
+   ---------------------------------------------------------------
+   This file intentionally contains only the theme header plus the
+   stylesheet import. All real styling lives in assets/css/tokens.css
+   (design tokens) and assets/css/components.css (section styling).
+
+   Kadence enqueues style.css automatically; the other two are
+   enqueued from functions.php so that tokens always load first.
+   --------------------------------------------------------------- */

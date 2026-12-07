@@ -1,0 +1,119 @@
+# Local WordPress development stack for the Abdul Rahman oil & gas company profile.
+#
+# Usage (from this directory):
+#   docker compose up -d          # start
+#   docker compose logs -f wordpress
+#   docker compose down           # stop, keep data
+#   docker compose down -v        # stop and DESTROY all data (full reset)
+#
+# Site:  http://localhost:8080
+# Admin: http://localhost:8080/wp-admin
+#
+# Credentials are read from .env (see .env.example). Never commit .env.
+
+name: abdul-rahman-web
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: abdul-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      # WordPress must not start until MySQL is genuinely accepting connections,
+      # otherwise the installer writes a bad wp-config and you get a blank page.
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks:
+      - wpnet
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    container_name: abdul-wp
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${WP_PORT}:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_TABLE_PREFIX: ${DB_PREFIX}
+      WORDPRESS_DEBUG: ${WP_DEBUG}
+      # Local dev only. These disable the "any host" checks that would otherwise
+      # fight you when you open the site on localhost:8080.
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', 'http://localhost:${WP_PORT}');
+        define('WP_SITEURL', 'http://localhost:${WP_PORT}');
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('DISALLOW_FILE_EDIT', true);
+    volumes:
+      # Shared with the wpcli service so both see one identical WordPress core.
+      - wp_core:/var/www/html
+      # wp-content is bind-mounted from the project root (one level up), which
+      # is where the theme lives. NOTE: these paths are relative to this file's
+      # directory, so `../wp-content` — not `./wp-content`. Getting this wrong
+      # makes Docker silently create an empty directory and the theme vanishes.
+      - ../wp-content:/var/www/html/wp-content
+      # Raised upload limit for the client's project photography.
+      - ./uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
+      # Replaces the default vhost so .htaccess is honoured (AllowOverride All).
+      # WordPress pretty permalinks do not work without this. Mounted into
+      # sites-enabled/ rather than conf-enabled/ because of Apache's include
+      # order — see the file for the full explanation.
+      - ./apache-vhost.conf:/etc/apache2/sites-enabled/000-default.conf:ro
+    networks:
+      - wpnet
+
+  # WP-CLI sidecar.
+  #
+  # WordPress core lives inside the `wordpress` image, not in a shared volume,
+  # so a bare wp-cli container has nothing to talk to. We mount the *same*
+  # named volume that the wordpress service uses for /var/www/html, which lets
+  # both containers see one identical core.
+  #
+  # The entrypoint is the official wp-cli entrypoint, so commands are run as:
+  #   docker compose run --rm wpcli core version
+  #   docker compose run --rm wpcli plugin list
+  wpcli:
+    image: wordpress:cli-php8.3
+    container_name: abdul-wpcli
+    depends_on:
+      db:
+        condition: service_healthy
+    user: "33:33"          # www-data, so files it creates are owned by the web server
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_TABLE_PREFIX: ${DB_PREFIX}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', 'http://localhost:${WP_PORT}');
+        define('WP_SITEURL', 'http://localhost:${WP_PORT}');
+    volumes:
+      - wp_core:/var/www/html
+      - ../wp-content:/var/www/html/wp-content
+    networks:
+      - wpnet
+
+volumes:
+  db_data:
+  # WordPress core, shared between the wordpress and wpcli services.
+  wp_core:
+
+networks:
+  wpnet:
+    driver: bridge

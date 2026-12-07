@@ -1,0 +1,21 @@
+# Local environment secrets — never commit
+docker/.env
+
+# Rendered previews and scratch output
+content/preview_*.png
+content/node_modules/
+content/package*.json
+content/*.mjs
+
+# WordPress runtime files
+wp-content/uploads/
+wp-content/cache/
+wp-content/upgrade/
+wp-content/debug.log
+wp-content/ai1wm-backups/
+
+# macOS
+.DS_Store
+
+# Scratch directory
+.scratch/
