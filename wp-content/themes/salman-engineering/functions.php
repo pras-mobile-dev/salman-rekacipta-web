@@ -261,3 +261,27 @@ function salman_eng_remove_kadence_footer(): void {
 	remove_action( 'kadence_footer', 'Kadence\footer_markup', 10 );
 }
 add_action( 'after_setup_theme', 'salman_eng_remove_kadence_footer', 99 );
+
+/**
+ * Output the SALMAN Solusi Rekacipta SSR monogram as site favicon / tab icon.
+ */
+function salman_eng_favicon_links(): void {
+	$base = SALMAN_ENG_URI . '/assets/img';
+	echo '<link rel="icon" href="' . esc_url( $base . '/favicon.ico' ) . '" sizes="any">' . "\n";
+	echo '<link rel="icon" type="image/png" sizes="32x32" href="' . esc_url( $base . '/favicon-32.png' ) . '">' . "\n";
+	echo '<link rel="icon" type="image/png" sizes="192x192" href="' . esc_url( $base . '/favicon-192.png' ) . '">' . "\n";
+	echo '<link rel="apple-touch-icon" sizes="180x180" href="' . esc_url( $base . '/apple-touch-icon.png' ) . '">' . "\n";
+}
+add_action( 'wp_head', 'salman_eng_favicon_links', 5 );
+
+add_filter(
+	'get_site_icon_url',
+	function ( $url, $size ) {
+		if ( (int) $size <= 32 ) {
+			return SALMAN_ENG_URI . '/assets/img/favicon-32.png';
+		}
+		return SALMAN_ENG_URI . '/assets/img/favicon-192.png';
+	},
+	10,
+	2
+);

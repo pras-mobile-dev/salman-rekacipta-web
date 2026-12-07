@@ -154,6 +154,11 @@ def main() -> None:
     except Exception:
         pass
 
+    # Copy root favicon.ico for browsers requesting /favicon.ico directly
+    ico_src = Path("wp-content/themes/salman-engineering/assets/img/favicon.ico")
+    if ico_src.exists():
+        save_file("favicon.ico", ico_src.read_bytes())
+
     print(f"Done: {len(PAGES)} pages + {len(downloaded)} static assets exported to {OUT_DIR}/")
 
 
