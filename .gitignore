@@ -19,3 +19,5 @@ wp-content/ai1wm-backups/
 
 # Scratch directory
 .scratch/
+.vercel
+.env*
