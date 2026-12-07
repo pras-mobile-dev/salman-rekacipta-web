@@ -1,0 +1,239 @@
+/* ============================================================================
+   DESIGN TOKENS — SALMAN Solusi Rekacipta
+   ============================================================================
+   Source of truth: the approved design system (§5 of the project brief) and
+   the Stitch mockup "PT Nusantara Offshore & Onshore".
+
+   These values are NOT invented. Every colour, size and spacing below comes
+   from the signed-off design system. If you change one here, change it in
+   docs/design-tokens.md too, or the two will drift.
+
+   Layer order: tokens.css defines variables only. components.css consumes
+   them. Nothing in this file should style a component directly.
+   ========================================================================= */
+
+:root {
+	/* ------------------------------------------------------------------
+	   COLOUR — core palette (§5)
+	   ------------------------------------------------------------------ */
+	--ae-navy: #0a1a2f;          /* Primary. Headers, dark bands, body text. */
+	--ae-slate: #1e293b;         /* Secondary. Table headers, sub-structures. */
+	--ae-amber: #f59e0b;         /* Accent. CALL-TO-ACTION BUTTONS ONLY. */
+	--ae-amber-hover: #d97706;   /* Accent hover. */
+	--ae-neutral: #64748b;       /* Muted text, metadata, units. */
+	--ae-canvas: #f8f9ff;        /* Page background. */
+	--ae-border: #e2e8f0;        /* 1px hairline borders. */
+
+	/* ------------------------------------------------------------------
+	   COLOUR — surfaces and text
+	   Derived from the core palette; the mockup uses these tonal steps
+	   instead of shadows to express elevation.
+	   ------------------------------------------------------------------ */
+	--ae-surface: #ffffff;           /* Card / panel background. */
+	--ae-surface-subtle: #f8fafc;    /* Recessed band. */
+	--ae-surface-panel: #f1f5f9;     /* Inset technical well. */
+	--ae-border-strong: #cbd5e1;     /* Outline buttons, stronger dividers. */
+
+	--ae-text-primary: #0a1a2f;
+	--ae-text-secondary: #475569;
+	--ae-text-muted: #64748b;
+	--ae-text-on-dark: #ffffff;
+	--ae-text-on-dark-muted: #94a3b8;
+
+	/* ------------------------------------------------------------------
+	   COLOUR — status tags (mockup: Engineering Data Cards)
+	   Used for compliance/verification chips. Deliberately NOT amber —
+	   amber is reserved for CTAs so it keeps its signalling power.
+	   ------------------------------------------------------------------ */
+	--ae-status-approved-bg: #ecfdf5;
+	--ae-status-approved-fg: #047857;
+	--ae-status-pending-bg: #fffbeb;
+	--ae-status-pending-fg: #b45309;
+	--ae-status-critical-bg: #fef2f2;
+	--ae-status-critical-fg: #b91c1c;
+
+	/* ------------------------------------------------------------------
+	   TYPOGRAPHY
+	   Headlines: Manrope (bold, tight tracking).
+	   Body + tabular data: Inter.
+	   ------------------------------------------------------------------ */
+	--ae-font-headline: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+	--ae-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+	/* Display / hero — desktop then mobile. */
+	--ae-fs-hero: 48px;
+	--ae-lh-hero: 56px;
+	--ae-ls-hero: -0.02em;
+	--ae-fs-hero-mobile: 32px;
+	--ae-lh-hero-mobile: 40px;
+
+	/* Headline scale. */
+	--ae-fs-h1: 36px;
+	--ae-lh-h1: 44px;
+	--ae-fs-h2: 24px;
+	--ae-lh-h2: 32px;
+	--ae-fs-h3: 20px;
+	--ae-lh-h3: 28px;
+	--ae-fs-h4: 16px;
+	--ae-lh-h4: 24px;
+
+	/* Body scale. */
+	--ae-fs-body-lg: 16px;
+	--ae-lh-body-lg: 26px;
+	--ae-fs-body: 14px;
+	--ae-lh-body: 22px;
+	--ae-fs-body-sm: 13px;
+	--ae-lh-body-sm: 18px;
+	--ae-fs-caption: 11px;
+	--ae-lh-caption: 16px;
+
+	/* Technical eyebrow: uppercase, wide tracking. Used for section labels. */
+	--ae-fs-eyebrow: 11px;
+	--ae-lh-eyebrow: 16px;
+	--ae-ls-eyebrow: 0.12em;
+
+	/* Label: buttons, small technical labels. */
+	--ae-fs-label: 12px;
+	--ae-lh-label: 16px;
+	--ae-ls-label: 0.04em;
+
+	/* ------------------------------------------------------------------
+	   SPACING — strict 4px/8px rhythm
+	   ------------------------------------------------------------------ */
+	--ae-space-xs: 0.25rem;   /*  4px */
+	--ae-space-sm: 0.5rem;    /*  8px */
+	--ae-space-md: 1rem;      /* 16px */
+	--ae-space-lg: 1.5rem;    /* 24px */
+	--ae-space-xl: 2.5rem;    /* 40px */
+
+	/* Layout grid (§5): 12 columns, 3rem margin, 1.5rem gutter. */
+	--ae-margin: 3rem;
+	--ae-margin-tablet: 2rem;
+	--ae-margin-mobile: 1rem;
+	--ae-gutter: 1.5rem;
+	--ae-gutter-mobile: 1rem;
+	--ae-container: 1440px;
+
+	/* ------------------------------------------------------------------
+	   SHAPE — 4px, sharp and precise. Pills are forbidden.
+	   ------------------------------------------------------------------ */
+	--ae-radius: 4px;
+	--ae-radius-sm: 2px;      /* chips / tags */
+	--ae-radius-none: 0px;    /* inner dividers, table cells */
+
+	/* ------------------------------------------------------------------
+	   ELEVATION — flat technical hierarchy.
+	   The design system rejects ambient shadows. Elevation is expressed
+	   through 1px outlines and tonal surface steps instead. The single
+	   permitted shadow is for dropdown overlays.
+	   ------------------------------------------------------------------ */
+	--ae-shadow-overlay: 0 4px 12px rgba(10, 26, 47, 0.08);
+
+	/* Motion: fades only, no bouncing, no parallax. */
+	--ae-transition: 150ms ease;
+}
+
+/* ============================================================================
+   DARK BANDS
+   Sections that sit on navy (hero, CTA band, footer) invert the text tokens.
+   Apply `.ae-on-dark` to the section wrapper.
+   ========================================================================= */
+.ae-on-dark {
+	background-color: var(--ae-navy);
+	color: var(--ae-text-on-dark);
+}
+
+.ae-on-dark .ae-eyebrow {
+	color: var(--ae-amber);
+}
+
+/* ============================================================================
+   BASE
+   ========================================================================= */
+
+/* Border-box sizing globally.
+   Without this, .ae-container's 3rem horizontal padding is ADDED to its
+   1440px max-width, producing a 1536px content box inside a 1440px viewport
+   and a horizontal scrollbar on every page. Kadence sets this for its own
+   elements, but our custom sections are not covered by that. */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	font-family: var(--ae-font-body);
+	font-size: var(--ae-fs-body);
+	line-height: var(--ae-lh-body);
+	color: var(--ae-text-primary);
+	background-color: var(--ae-canvas);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Safety net: a single unexpectedly wide element (a pasted table, an
+   oversized image) should not make the whole page scroll sideways. */
+html {
+	overflow-x: hidden;
+}
+
+img,
+svg,
+video {
+	max-width: 100%;
+	height: auto;
+}
+
+h1, h2, h3, h4, h5, h6 {
+	font-family: var(--ae-font-headline);
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	color: var(--ae-text-primary);
+	margin-top: 0;
+}
+
+/* Tabular figures everywhere numbers appear, so columns of units line up.
+   This is an explicit requirement of the design system. */
+.ae-tabular,
+table,
+.ae-data-table {
+	font-variant-numeric: tabular-nums;
+	font-feature-settings: "tnum" 1;
+}
+
+/* ============================================================================
+   ACCESSIBILITY
+   ========================================================================= */
+
+/* Visible focus ring. The design system calls for a crisp 1px hard ring
+   rather than a fuzzy glow — and it must remain visible on navy bands. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+	outline: 2px solid var(--ae-amber);
+	outline-offset: 2px;
+}
+
+/* Respect the OS "reduce motion" setting. The reveal-on-scroll animation is
+   decorative; users who opt out should get the content immediately. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* Screen-reader-only text, used for breadcrumb separators and skip links. */
+.ae-visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
