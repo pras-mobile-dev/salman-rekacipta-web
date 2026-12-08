@@ -50,6 +50,9 @@
 					if ( entry.isIntersecting ) {
 						entry.target.classList.add( 'is-visible' );
 						observer.unobserve( entry.target );
+						window.setTimeout( function () {
+							entry.target.classList.add( 'is-settled' );
+						}, 900 );
 					}
 				} );
 			},
@@ -60,6 +63,10 @@
 		);
 
 		targets.forEach( function ( el ) {
+			var cards = el.querySelectorAll( '.ae-card, .ae-project' );
+			cards.forEach( function ( card, idx ) {
+				card.style.setProperty( '--ae-stagger', String( Math.min( idx, 7 ) ) );
+			} );
 			observer.observe( el );
 		} );
 
@@ -177,6 +184,38 @@
 			carousel.addEventListener( 'mouseleave', startAuto );
 			carousel.addEventListener( 'focusin', stopAuto );
 			carousel.addEventListener( 'focusout', startAuto );
+
+			var touchStartX = 0;
+			var touchStartY = 0;
+			var touchDeltaX = 0;
+			var touchDeltaY = 0;
+
+			carousel.addEventListener( 'touchstart', function ( e ) {
+				if ( e.touches.length !== 1 ) {
+					return;
+				}
+				touchStartX = e.touches[ 0 ].clientX;
+				touchStartY = e.touches[ 0 ].clientY;
+				touchDeltaX = 0;
+				touchDeltaY = 0;
+				stopAuto();
+			}, { passive: true } );
+
+			carousel.addEventListener( 'touchmove', function ( e ) {
+				if ( e.touches.length !== 1 ) {
+					return;
+				}
+				touchDeltaX = e.touches[ 0 ].clientX - touchStartX;
+				touchDeltaY = e.touches[ 0 ].clientY - touchStartY;
+			}, { passive: true } );
+
+			carousel.addEventListener( 'touchend', function () {
+				if ( Math.abs( touchDeltaX ) > 40 && Math.abs( touchDeltaX ) > Math.abs( touchDeltaY ) ) {
+					goTo( touchDeltaX < 0 ? index + 1 : index - 1 );
+				}
+				startAuto();
+			}, { passive: true } );
+
 			window.addEventListener( 'resize', function () {
 				goTo( index );
 			} );
@@ -277,5 +316,142 @@
 		document.addEventListener( 'DOMContentLoaded', initImageLightbox );
 	} else {
 		initImageLightbox();
+	}
+} )();
+
+/**
+ * Trust-bar statistics count-up on viewport entry.
+ */
+( function () {
+	'use strict';
+
+	function initStatCountUp() {
+		if ( ! ( 'IntersectionObserver' in window ) ) {
+			return;
+		}
+
+		if ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+			return;
+		}
+
+		var stats = document.querySelectorAll( '.ae-stat__value' );
+		if ( ! stats.length ) {
+			return;
+		}
+
+		function animateValue( el, target, suffix ) {
+			var duration = 850;
+			var startTime = null;
+
+			function step( timestamp ) {
+				if ( ! startTime ) {
+					startTime = timestamp;
+				}
+				var elapsed = timestamp - startTime;
+				var progress = Math.min( elapsed / duration, 1 );
+				var eased = 1 - Math.pow( 1 - progress, 3 );
+				var current = Math.round( eased * target );
+				el.textContent = String( current ) + suffix;
+
+				if ( progress < 1 ) {
+					window.requestAnimationFrame( step );
+				} else {
+					el.textContent = String( target ) + suffix;
+				}
+			}
+
+			window.requestAnimationFrame( step );
+		}
+
+		var observer = new IntersectionObserver(
+			function ( entries ) {
+				entries.forEach( function ( entry ) {
+					if ( ! entry.isIntersecting ) {
+						return;
+					}
+					var el = entry.target;
+					observer.unobserve( el );
+
+					if ( el.querySelector( '.ae-tbd' ) ) {
+						return;
+					}
+
+					var raw = ( el.textContent || '' ).trim();
+					var match = raw.match( /^(\d+)(.*)$/ );
+					if ( ! match ) {
+						return;
+					}
+
+					var target = parseInt( match[ 1 ], 10 );
+					var suffix = match[ 2 ] || '';
+					if ( isNaN( target ) || target <= 0 ) {
+						return;
+					}
+
+					animateValue( el, target, suffix );
+				} );
+			},
+			{ threshold: 0.3 }
+		);
+
+		stats.forEach( function ( el ) {
+			observer.observe( el );
+		} );
+	}
+
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', initStatCountUp );
+	} else {
+		initStatCountUp();
+	}
+} )();
+
+/**
+ * Scroll-to-top floating button.
+ */
+( function () {
+	'use strict';
+
+	function initScrollToTop() {
+		var btn = document.createElement( 'button' );
+		btn.type = 'button';
+		btn.className = 'ae-scroll-top';
+		btn.setAttribute( 'aria-label', 'Back to top' );
+		btn.innerHTML =
+			'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+				'<polyline points="18 15 12 9 6 15"></polyline>' +
+			'</svg>';
+
+		if ( document.querySelector( '.ae-whatsapp-float' ) ) {
+			btn.classList.add( 'ae-scroll-top--above-wa' );
+		}
+
+		document.body.appendChild( btn );
+
+		var reducedMotion = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+
+		function updateVisibility() {
+			if ( window.scrollY > 450 ) {
+				btn.classList.add( 'is-visible' );
+			} else {
+				btn.classList.remove( 'is-visible' );
+			}
+		}
+
+		btn.addEventListener( 'click', function () {
+			window.scrollTo( {
+				top: 0,
+				behavior: reducedMotion ? 'auto' : 'smooth'
+			} );
+		} );
+
+		window.addEventListener( 'scroll', updateVisibility, { passive: true } );
+		updateVisibility();
+	}
+
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', initScrollToTop );
+	} else {
+		initScrollToTop();
 	}
 } )();

@@ -40,12 +40,12 @@ function salman_eng_enqueue_assets(): void {
 		SALMAN_ENG_VERSION
 	);
 
-	// Manrope + Inter. Self-host these before production launch — see docs/.
+	// Self-hosted Manrope + Inter (latin woff2).
 	wp_enqueue_style(
 		'salman-eng-fonts',
-		'https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap',
+		SALMAN_ENG_URI . '/assets/css/fonts.css',
 		array(),
-		null // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts manages its own cache.
+		SALMAN_ENG_VERSION
 	);
 
 	// Scroll fade-in. Kept tiny and dependency-free on purpose.
@@ -311,3 +311,35 @@ add_filter(
 		return $parts;
 	}
 );
+
+/**
+ * Output per-page <meta name="description"> for SEO.
+ */
+function salman_eng_meta_description(): void {
+	$descriptions = array(
+		'home'                             => 'PT. Salman Solusi Rekacipta delivers feasibility studies, FEED, detailed engineering, and field support for oil, gas, petrochemical, and industrial facilities across Indonesia.',
+		'company'                          => 'Learn about PT. Salman Solusi Rekacipta, a Jakarta-based engineering and consulting firm established in 2019 serving oil, gas, petrochemical, and industrial clients.',
+		'vision-mission'                   => 'Vision, mission, and engineering values of PT. Salman Solusi Rekacipta in delivering safe, reliable, and compliant surface facility solutions.',
+		'certifications'                   => 'Legal registrations, NIB 9120119280124, and engineering compliance standards of PT. Salman Solusi Rekacipta.',
+		'services'                         => 'Explore surface facility engineering services from PT. Salman Solusi Rekacipta: Feasibility Study, Pre-FEED, FEED, Detailed Engineering, and Commissioning.',
+		'feasibility-study'                => 'Feasibility study services for oil, gas, and industrial facilities—technical evaluation, conceptual sizing, and preliminary cost estimation.',
+		'pre-feed'                         => 'Pre-FEED engineering services covering concept selection, process screening, and early-phase facility definition for onshore and offshore assets.',
+		'front-end-engineering-design'     => 'Front-End Engineering Design (FEED) services defining process, piping, electrical, instrumentation, and corrosion specifications prior to EPC.',
+		'detailed-engineering'             => 'Detailed Engineering Design (DED) services producing construction-ready drawings, material take-offs, and multidisciplinary specifications.',
+		'operation-support'                => 'Operation support and plant engineering services helping facility operators troubleshoot, debottleneck, and maintain safe production.',
+		'speciality-study'                 => 'Speciality engineering studies including process simulation, corrosion assessment, and technical reviews for oil, gas, and industrial plants.',
+		'field-engineering'                => 'Field engineering services providing site verification, as-built documentation, and construction support across Indonesian facilities.',
+		'commissioning'                    => 'Pre-commissioning and commissioning support ensuring safe facility start-up, functional testing, and smooth handover to operations.',
+		'oil-gas-expertise'                => 'Multidisciplinary oil and gas engineering expertise across process, piping, electrical, instrumentation, and material/corrosion disciplines.',
+		'projects'                         => 'Selected engineering engagements by PT. Salman Solusi Rekacipta across feasibility studies, FEED, detailed engineering, offshore, and industrial plants.',
+		'contact'                          => 'Contact PT. Salman Solusi Rekacipta in Jakarta via phone, email, or WhatsApp for engineering consulting and project inquiries.',
+	);
+
+	$key = is_front_page() ? 'home' : get_post_field( 'post_name', get_queried_object_id() );
+	if ( ! isset( $descriptions[ $key ] ) ) {
+		return;
+	}
+
+	echo '<meta name="description" content="' . esc_attr( $descriptions[ $key ] ) . '">' . "\n";
+}
+add_action( 'wp_head', 'salman_eng_meta_description', 4 );
