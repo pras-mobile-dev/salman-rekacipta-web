@@ -1768,6 +1768,25 @@ div.ae-tbd { display: block; }
 	box-shadow: 0 2px 8px rgba(10, 26, 47, 0.06);
 }
 
+.ae-card__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.ae-card__list li {
+	padding: 8px 0;
+	border-bottom: 1px solid var(--ae-border);
+	font-size: var(--ae-fs-body-sm);
+	line-height: 1.45;
+	color: var(--ae-text-secondary);
+}
+
+.ae-card__list li:last-child {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
 .ae-client-tile img {
 	display: block;
 	max-width: 100%;
